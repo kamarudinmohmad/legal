@@ -62,7 +62,7 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
       client: '',
       status: 'Active',
       priority: 'Medium',
-      assignedLawyer: 'Sarah Mitchell',
+      assignedLawyer: 'Kamarudin Mohmad Chinki',
       description: '',
       nextDeadline: ''
     });
