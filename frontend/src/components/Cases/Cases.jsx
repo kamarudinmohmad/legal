@@ -11,7 +11,8 @@ import {
   Edit,
   Calendar,
   DollarSign,
-  Clock
+  Clock,
+  MoreHorizontal
 } from 'lucide-react';
 import {
   Select,
@@ -28,6 +29,12 @@ import {
   TableHeader,
   TableRow,
 } from '../ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
 import { useData } from '../../context/DataContext';
 import AddCaseModal from '../Modals/AddCaseModal';
 
@@ -67,14 +74,14 @@ const Cases = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Cases</h1>
-          <p className="text-slate-600 mt-1">Manage all your legal cases</p>
+          <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Cases</h1>
+          <p className="text-slate-600 mt-1 text-sm lg:text-base">Manage all your legal cases</p>
         </div>
         <Button 
-          className="bg-orange-600 hover:bg-orange-700"
+          className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto"
           onClick={() => setIsAddModalOpen(true)}
         >
           <Plus className="mr-2" size={16} />
@@ -84,9 +91,9 @@ const Cases = () => {
 
       {/* Filters */}
       <Card>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
+        <CardContent className="p-4 lg:p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="relative md:col-span-2 lg:col-span-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
               <Input
                 type="text"
@@ -118,7 +125,7 @@ const Cases = () => {
                 <SelectItem value="Low">Low</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline">
+            <Button variant="outline" className="hidden lg:flex">
               <Filter className="mr-2" size={16} />
               More Filters
             </Button>
@@ -126,84 +133,167 @@ const Cases = () => {
         </CardContent>
       </Card>
 
-      {/* Cases Table */}
+      {/* Cases Table/Cards */}
       <Card>
         <CardHeader>
-          <CardTitle>All Cases ({filteredCases.length})</CardTitle>
-          <CardDescription>Overview of all your legal cases</CardDescription>
+          <CardTitle className="text-lg">All Cases ({filteredCases.length})</CardTitle>
+          <CardDescription className="text-sm">Overview of all your legal cases</CardDescription>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Case</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Assigned Lawyer</TableHead>
-                <TableHead>Billed Hours</TableHead>
-                <TableHead>Total Billed</TableHead>
-                <TableHead>Next Deadline</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCases.map((case_) => (
-                <TableRow key={case_.id} className="hover:bg-slate-50">
-                  <TableCell>
-                    <div>
-                      <p className="font-medium text-slate-900">{case_.title}</p>
+          {/* Desktop Table */}
+          <div className="hidden lg:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Case</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Assigned Lawyer</TableHead>
+                  <TableHead>Billed Hours</TableHead>
+                  <TableHead>Total Billed</TableHead>
+                  <TableHead>Next Deadline</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredCases.map((case_) => (
+                  <TableRow key={case_.id} className="hover:bg-slate-50">
+                    <TableCell>
+                      <div>
+                        <p className="font-medium text-slate-900">{case_.title}</p>
+                        <p className="text-sm text-slate-500">{case_.caseNumber}</p>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-slate-900">{case_.client}</TableCell>
+                    <TableCell>
+                      <Badge className={getStatusColor(case_.status)}>
+                        {case_.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className={getPriorityColor(case_.priority)}>
+                        {case_.priority}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-slate-900">{case_.assignedLawyer}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-1">
+                        <Clock size={14} className="text-slate-400" />
+                        <span>{case_.billedHours}h</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign size={14} className="text-slate-400" />
+                        <span>${case_.totalBilled.toLocaleString()}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {case_.nextDeadline ? (
+                        <div className="flex items-center space-x-1">
+                          <Calendar size={14} className="text-slate-400" />
+                          <span className="text-sm">{case_.nextDeadline}</span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">No deadline</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center space-x-2">
+                        <Button variant="ghost" size="sm">
+                          <Eye size={14} />
+                        </Button>
+                        <Button variant="ghost" size="sm">
+                          <Edit size={14} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="lg:hidden space-y-4">
+            {filteredCases.map((case_) => (
+              <Card key={case_.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-slate-900 truncate">{case_.title}</h3>
                       <p className="text-sm text-slate-500">{case_.caseNumber}</p>
                     </div>
-                  </TableCell>
-                  <TableCell className="text-slate-900">{case_.client}</TableCell>
-                  <TableCell>
-                    <Badge className={getStatusColor(case_.status)}>
-                      {case_.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={getPriorityColor(case_.priority)}>
-                      {case_.priority}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-slate-900">{case_.assignedLawyer}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-1">
-                      <Clock size={14} className="text-slate-400" />
-                      <span>{case_.billedHours}h</span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreHorizontal size={16} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>
+                          <Eye size={14} className="mr-2" />
+                          View
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>
+                          <Edit size={14} className="mr-2" />
+                          Edit
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-600">Client:</span>
+                      <span className="text-sm font-medium">{case_.client}</span>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-1">
-                      <DollarSign size={14} className="text-slate-400" />
-                      <span>${case_.totalBilled.toLocaleString()}</span>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-600">Status:</span>
+                      <Badge className={getStatusColor(case_.status)} variant="outline">
+                        {case_.status}
+                      </Badge>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    {case_.nextDeadline ? (
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-600">Priority:</span>
+                      <Badge className={getPriorityColor(case_.priority)} variant="outline">
+                        {case_.priority}
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-600">Billed Hours:</span>
                       <div className="flex items-center space-x-1">
-                        <Calendar size={14} className="text-slate-400" />
-                        <span className="text-sm">{case_.nextDeadline}</span>
+                        <Clock size={12} className="text-slate-400" />
+                        <span className="text-sm">{case_.billedHours}h</span>
                       </div>
-                    ) : (
-                      <span className="text-slate-400">No deadline</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center space-x-2">
-                      <Button variant="ghost" size="sm">
-                        <Eye size={14} />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Edit size={14} />
-                      </Button>
                     </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                    
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-slate-600">Total Billed:</span>
+                      <div className="flex items-center space-x-1">
+                        <DollarSign size={12} className="text-slate-400" />
+                        <span className="text-sm font-medium">${case_.totalBilled.toLocaleString()}</span>
+                      </div>
+                    </div>
+                    
+                    {case_.nextDeadline && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-slate-600">Next Deadline:</span>
+                        <div className="flex items-center space-x-1">
+                          <Calendar size={12} className="text-slate-400" />
+                          <span className="text-sm">{case_.nextDeadline}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </CardContent>
       </Card>
 

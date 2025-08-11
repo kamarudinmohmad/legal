@@ -96,33 +96,33 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-slate-600 mt-1">Welcome back, Kamarudin. Here's your practice overview.</p>
+          <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-slate-600 mt-1 text-sm lg:text-base">Welcome back, Kamarudin. Here's your practice overview.</p>
         </div>
-        <Button className="bg-orange-600 hover:bg-orange-700">
+        <Button className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto">
           <TrendingUp className="mr-2" size={16} />
           View Reports
         </Button>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
             <Card key={index} className="hover:shadow-lg transition-shadow duration-200">
-              <CardContent className="p-6">
+              <CardContent className="p-4 lg:p-6">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">{stat.title}</p>
-                    <p className="text-2xl font-bold text-slate-900 mt-1">{stat.value}</p>
-                    <p className="text-xs text-slate-500 mt-1">{stat.description}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs lg:text-sm font-medium text-slate-600 mb-1">{stat.title}</p>
+                    <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">{stat.value}</p>
+                    <p className="text-xs text-slate-500">{stat.description}</p>
                   </div>
-                  <div className={`p-3 rounded-lg ${stat.bgColor}`}>
-                    <Icon className={stat.color} size={24} />
+                  <div className={`p-2 lg:p-3 rounded-lg ${stat.bgColor} ml-3`}>
+                    <Icon className={stat.color} size={20} />
                   </div>
                 </div>
               </CardContent>
@@ -131,50 +131,50 @@ const Dashboard = () => {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
         {/* Recent Cases */}
-        <Card className="col-span-1 lg:col-span-2 xl:col-span-1">
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <FolderOpen size={20} />
+        <Card className="lg:col-span-2 xl:col-span-1">
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center space-x-2 text-lg">
+              <FolderOpen size={18} />
               <span>Recent Cases</span>
             </CardTitle>
-            <CardDescription>Your most recently updated cases</CardDescription>
+            <CardDescription className="text-sm">Your most recently updated cases</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-3">
             {recentCases.map((case_) => (
               <div key={case_.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                <div className="flex-1">
-                  <h4 className="font-medium text-slate-900 truncate">{case_.title}</h4>
-                  <p className="text-sm text-slate-600">{case_.client}</p>
-                  <div className="flex items-center space-x-2 mt-1">
-                    <Badge variant="outline" className={getStatusColor(case_.status)}>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-medium text-slate-900 text-sm truncate">{case_.title}</h4>
+                  <p className="text-xs text-slate-600 mb-2">{case_.client}</p>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Badge variant="outline" className={`${getStatusColor(case_.status)} text-xs`}>
                       {case_.status}
                     </Badge>
-                    <Badge variant="outline" className={getPriorityColor(case_.priority)}>
+                    <Badge variant="outline" className={`${getPriorityColor(case_.priority)} text-xs`}>
                       {case_.priority}
                     </Badge>
                   </div>
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full">View All Cases</Button>
+            <Button variant="outline" className="w-full text-sm">View All Cases</Button>
           </CardContent>
         </Card>
 
         {/* Upcoming Tasks */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <CheckCircle size={20} />
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center space-x-2 text-lg">
+              <CheckCircle size={18} />
               <span>Upcoming Tasks</span>
             </CardTitle>
-            <CardDescription>Tasks requiring your attention</CardDescription>
+            <CardDescription className="text-sm">Tasks requiring your attention</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {upcomingTasks.map((task) => (
               <div key={task.id} className="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <h4 className="font-medium text-slate-900 text-sm">{task.title}</h4>
                   <p className="text-xs text-slate-600 mt-1">Due: {task.dueDate}</p>
                   <Badge variant="outline" className={`${getPriorityColor(task.priority)} text-xs mt-1`}>
@@ -183,23 +183,23 @@ const Dashboard = () => {
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full">View All Tasks</Button>
+            <Button variant="outline" className="w-full text-sm">View All Tasks</Button>
           </CardContent>
         </Card>
 
         {/* Today's Calendar */}
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Calendar size={20} />
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center space-x-2 text-lg">
+              <Calendar size={18} />
               <span>Today's Schedule</span>
             </CardTitle>
-            <CardDescription>Your upcoming appointments</CardDescription>
+            <CardDescription className="text-sm">Your upcoming appointments</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {todayEvents.map((event) => (
               <div key={event.id} className="flex items-start space-x-3 p-3 bg-slate-50 rounded-lg">
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <h4 className="font-medium text-slate-900 text-sm">{event.title}</h4>
                   <p className="text-xs text-slate-600 mt-1">{event.time}</p>
                   <Badge variant="outline" className={`${getEventTypeColor(event.type)} text-xs mt-1`}>
@@ -208,7 +208,7 @@ const Dashboard = () => {
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full">View Full Calendar</Button>
+            <Button variant="outline" className="w-full text-sm">View Full Calendar</Button>
           </CardContent>
         </Card>
       </div>
@@ -216,38 +216,38 @@ const Dashboard = () => {
       {/* Quick Actions */}
       <Card>
         <CardHeader>
-          <CardTitle>Quick Actions</CardTitle>
-          <CardDescription>Common tasks to get you started</CardDescription>
+          <CardTitle className="text-lg">Quick Actions</CardTitle>
+          <CardDescription className="text-sm">Common tasks to get you started</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
             <Button 
-              className="h-20 flex-col space-y-2 bg-blue-600 hover:bg-blue-700"
+              className="h-16 lg:h-20 flex-col space-y-1 lg:space-y-2 bg-blue-600 hover:bg-blue-700 text-xs lg:text-sm"
               onClick={() => setIsAddCaseModalOpen(true)}
             >
-              <FolderOpen size={20} />
-              <span className="text-sm">New Case</span>
+              <FolderOpen size={18} />
+              <span>New Case</span>
             </Button>
             <Button 
-              className="h-20 flex-col space-y-2 bg-emerald-600 hover:bg-emerald-700"
+              className="h-16 lg:h-20 flex-col space-y-1 lg:space-y-2 bg-emerald-600 hover:bg-emerald-700 text-xs lg:text-sm"
               onClick={() => setIsAddClientModalOpen(true)}
             >
-              <Users size={20} />
-              <span className="text-sm">Add Client</span>
+              <Users size={18} />
+              <span>Add Client</span>
             </Button>
             <Button 
-              className="h-20 flex-col space-y-2 bg-purple-600 hover:bg-purple-700"
+              className="h-16 lg:h-20 flex-col space-y-1 lg:space-y-2 bg-purple-600 hover:bg-purple-700 text-xs lg:text-sm"
               onClick={() => setIsAddTaskModalOpen(true)}
             >
-              <Clock size={20} />
-              <span className="text-sm">Add Task</span>
+              <Clock size={18} />
+              <span>Add Task</span>
             </Button>
             <Button 
-              className="h-20 flex-col space-y-2 bg-orange-600 hover:bg-orange-700"
+              className="h-16 lg:h-20 flex-col space-y-1 lg:space-y-2 bg-orange-600 hover:bg-orange-700 text-xs lg:text-sm"
               onClick={() => setIsCreateInvoiceModalOpen(true)}
             >
-              <DollarSign size={20} />
-              <span className="text-sm">Create Invoice</span>
+              <DollarSign size={18} />
+              <span>Create Invoice</span>
             </Button>
           </div>
         </CardContent>
