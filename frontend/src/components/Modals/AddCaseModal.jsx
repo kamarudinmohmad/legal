@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
+import { Textarea } from '../ui/textarea';
+import { Label } from '../ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { useToast } from '../../hooks/use-toast';
+
+const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    title: '',
+    client: '',
+    status: 'Active',
+    priority: 'Medium',
+    assignedLawyer: 'Sarah Mitchell',
+    description: '',
+    nextDeadline: ''
+  });
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    if (!formData.title || !formData.client) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const newCase = {
+      id: Date.now(), // Simple ID generation
+      caseNumber: `CF-2024-${String(Date.now()).slice(-3)}`,
+      title: formData.title,
+      client: formData.client,
+      status: formData.status,
+      priority: formData.priority,
+      dateCreated: new Date().toISOString().split('T')[0],
+      lastActivity: new Date().toISOString().split('T')[0],
+      billedHours: 0,
+      totalBilled: 0,
+      nextDeadline: formData.nextDeadline || null,
+      assignedLawyer: formData.assignedLawyer,
+      description: formData.description
+    };
+
+    onAddCase(newCase);
+    
+    // Reset form
+    setFormData({
+      title: '',
+      client: '',
+      status: 'Active',
+      priority: 'Medium',
+      assignedLawyer: 'Sarah Mitchell',
+      description: '',
+      nextDeadline: ''
+    });
+
+    toast({
+      title: "Success",
+      description: "Case created successfully!",
+    });
+
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Add New Case</DialogTitle>
+          <DialogDescription>
+            Create a new case for your practice. Fill in the details below.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="title">Case Title *</Label>
+              <Input
+                id="title"
+                value={formData.title}
+                onChange={(e) => handleInputChange('title', e.target.value)}
+                placeholder="e.g., Smith vs. Jones Contract Dispute"
+                required
+              />
+            </div>
+            <div>
+              <Label htmlFor="client">Client Name *</Label>
+              <Input
+                id="client"
+                value={formData.client}
+                onChange={(e) => handleInputChange('client', e.target.value)}
+                placeholder="e.g., John Smith"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Active">Active</SelectItem>
+                  <SelectItem value="In Review">In Review</SelectItem>
+                  <SelectItem value="Closed">Closed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="priority">Priority</Label>
+              <Select value={formData.priority} onValueChange={(value) => handleInputChange('priority', value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="High">High</SelectItem>
+                  <SelectItem value="Medium">Medium</SelectItem>
+                  <SelectItem value="Low">Low</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="assignedLawyer">Assigned Lawyer</Label>
+              <Select value={formData.assignedLawyer} onValueChange={(value) => handleInputChange('assignedLawyer', value)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Sarah Mitchell">Sarah Mitchell</SelectItem>
+                  <SelectItem value="David Chen">David Chen</SelectItem>
+                  <SelectItem value="Robert Turner">Robert Turner</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="nextDeadline">Next Deadline (Optional)</Label>
+            <Input
+              id="nextDeadline"
+              type="date"
+              value={formData.nextDeadline}
+              onChange={(e) => handleInputChange('nextDeadline', e.target.value)}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="description">Case Description</Label>
+            <Textarea
+              id="description"
+              value={formData.description}
+              onChange={(e) => handleInputChange('description', e.target.value)}
+              placeholder="Brief description of the case..."
+              rows={3}
+            />
+          </div>
+
+          <div className="flex justify-end space-x-2">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
+              Create Case
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default AddCaseModal;
