@@ -137,7 +137,7 @@ const AddEventModal = ({ isOpen, onClose, onAddEvent, cases }) => {
             </div>
             <div>
               <Label htmlFor="caseId" className="text-sm font-medium">Associated Case (Optional)</Label>
-              <Select value={formData.caseId} onValueChange={(value) => handleInputChange('caseId', value)}>
+              <Select value={formData.caseId || ""} onValueChange={(value) => handleInputChange('caseId', value)}>
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="Select a case" />
                 </SelectTrigger>
