@@ -10,7 +10,9 @@ import {
   TrendingUp,
   PieChart,
   Users,
-  FolderOpen
+  FolderOpen,
+  Plus,
+  FileText
 } from 'lucide-react';
 import {
   Select,
@@ -19,18 +21,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
-import { mockDashboardStats, mockCases, mockClients } from '../../data/mockData';
+import { useData } from '../../context/DataContext';
+import CreateReportModal from '../Modals/CreateReportModal';
 
 const Reports = () => {
+  const { cases, clients, timeEntries, invoices } = useData();
   const [dateRange, setDateRange] = useState('month');
   const [reportType, setReportType] = useState('overview');
+  const [isCreateReportModalOpen, setIsCreateReportModalOpen] = useState(false);
 
   const reportCards = [
     {
       title: 'Revenue Report',
       description: 'Monthly revenue breakdown and trends',
       icon: DollarSign,
-      value: `$${mockDashboardStats.monthlyRevenue.toLocaleString()}`,
+      value: `$${invoices.reduce((sum, inv) => sum + inv.amount, 0).toLocaleString()}`,
       change: '+12.5%',
       color: 'text-emerald-600',
       bgColor: 'bg-emerald-50'
@@ -39,7 +44,7 @@ const Reports = () => {
       title: 'Time Analytics',
       description: 'Billable hours and productivity metrics',
       icon: Clock,
-      value: `${mockDashboardStats.billableHours}h`,
+      value: `${timeEntries.reduce((sum, entry) => sum + entry.hours, 0).toFixed(1)}h`,
       change: '+8.3%',
       color: 'text-blue-600',
       bgColor: 'bg-blue-50'
@@ -48,7 +53,7 @@ const Reports = () => {
       title: 'Case Performance',
       description: 'Case completion and success rates',
       icon: FolderOpen,
-      value: `${mockDashboardStats.activeCases}`,
+      value: `${cases.filter(c => c.status === 'Active').length}`,
       change: '+5.2%',
       color: 'text-purple-600',
       bgColor: 'bg-purple-50'
@@ -57,7 +62,7 @@ const Reports = () => {
       title: 'Client Growth',
       description: 'New clients and retention metrics',
       icon: Users,
-      value: `${mockDashboardStats.activeClients}`,
+      value: `${clients.filter(c => c.status === 'Active').length}`,
       change: '+15.7%',
       color: 'text-orange-600',
       bgColor: 'bg-orange-50'
@@ -65,27 +70,58 @@ const Reports = () => {
   ];
 
   const casesByStatus = {
-    Active: mockCases.filter(c => c.status === 'Active').length,
-    'In Review': mockCases.filter(c => c.status === 'In Review').length,
-    Closed: mockCases.filter(c => c.status === 'Closed').length
+    Active: cases.filter(c => c.status === 'Active').length,
+    'In Review': cases.filter(c => c.status === 'In Review').length,
+    Closed: cases.filter(c => c.status === 'Closed').length
   };
 
   const casesByPriority = {
-    High: mockCases.filter(c => c.priority === 'High').length,
-    Medium: mockCases.filter(c => c.priority === 'Medium').length,
-    Low: mockCases.filter(c => c.priority === 'Low').length
+    High: cases.filter(c => c.priority === 'High').length,
+    Medium: cases.filter(c => c.priority === 'Medium').length,
+    Low: cases.filter(c => c.priority === 'Low').length
   };
 
+  const quickReports = [
+    {
+      title: 'Financial Summary',
+      description: 'Revenue, expenses, and profitability analysis',
+      icon: DollarSign,
+      type: 'financial',
+      color: 'bg-emerald-600'
+    },
+    {
+      title: 'Time Report',
+      description: 'Billable hours breakdown and efficiency metrics',
+      icon: Clock,
+      type: 'time',
+      color: 'bg-blue-600'
+    },
+    {
+      title: 'Case Analysis',
+      description: 'Case status, outcomes, and performance metrics',
+      icon: FolderOpen,
+      type: 'cases',
+      color: 'bg-purple-600'
+    },
+    {
+      title: 'Client Overview',
+      description: 'Client retention, satisfaction, and revenue per client',
+      icon: Users,
+      type: 'clients',
+      color: 'bg-orange-600'
+    }
+  ];
+
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="p-4 lg:p-6 space-y-4 lg:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Reports</h1>
-          <p className="text-slate-600 mt-1">Analytics and insights for your practice</p>
+          <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Reports</h1>
+          <p className="text-slate-600 mt-1 text-sm lg:text-base">Analytics and insights for your practice</p>
         </div>
-        <div className="flex items-center space-x-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -95,32 +131,35 @@ const Reports = () => {
               <SelectItem value="year">Last Year</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="bg-orange-600 hover:bg-orange-700">
-            <Download className="mr-2" size={16} />
-            Export Report
+          <Button 
+            className="bg-orange-600 hover:bg-orange-700"
+            onClick={() => setIsCreateReportModalOpen(true)}
+          >
+            <Plus className="mr-2" size={16} />
+            Create Report
           </Button>
         </div>
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         {reportCards.map((card, index) => {
           const Icon = card.icon;
           return (
             <Card key={index} className="hover:shadow-lg transition-shadow duration-200">
-              <CardContent className="p-6">
+              <CardContent className="p-4 lg:p-6">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-slate-600">{card.title}</p>
-                    <p className="text-2xl font-bold text-slate-900 mt-1">{card.value}</p>
-                    <div className="flex items-center space-x-1 mt-1">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs lg:text-sm font-medium text-slate-600 mb-1">{card.title}</p>
+                    <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">{card.value}</p>
+                    <div className="flex items-center space-x-1">
                       <TrendingUp size={12} className="text-emerald-500" />
                       <span className="text-xs text-emerald-600">{card.change}</span>
                       <span className="text-xs text-slate-500">vs last period</span>
                     </div>
                   </div>
-                  <div className={`p-3 rounded-lg ${card.bgColor}`}>
-                    <Icon className={card.color} size={24} />
+                  <div className={`p-2 lg:p-3 rounded-lg ${card.bgColor} ml-3`}>
+                    <Icon className={card.color} size={20} />
                   </div>
                 </div>
               </CardContent>
@@ -129,20 +168,20 @@ const Reports = () => {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
         {/* Cases by Status */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
+            <CardTitle className="flex items-center space-x-2 text-lg">
               <PieChart size={20} />
               <span>Cases by Status</span>
             </CardTitle>
-            <CardDescription>Distribution of cases by current status</CardDescription>
+            <CardDescription className="text-sm">Distribution of cases by current status</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {Object.entries(casesByStatus).map(([status, count]) => {
-                const percentage = ((count / mockCases.length) * 100).toFixed(1);
+                const percentage = cases.length > 0 ? ((count / cases.length) * 100).toFixed(1) : 0;
                 const statusColor = 
                   status === 'Active' ? 'bg-emerald-500' :
                   status === 'In Review' ? 'bg-blue-500' :
@@ -155,13 +194,13 @@ const Reports = () => {
                       <span className="text-sm font-medium text-slate-700">{status}</span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <div className="w-24 bg-slate-200 rounded-full h-2">
+                      <div className="w-20 lg:w-24 bg-slate-200 rounded-full h-2">
                         <div 
                           className={`h-2 rounded-full ${statusColor}`}
                           style={{ width: `${percentage}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm text-slate-600 w-12 text-right">{count}</span>
+                      <span className="text-sm text-slate-600 w-8 text-right">{count}</span>
                     </div>
                   </div>
                 );
@@ -173,16 +212,16 @@ const Reports = () => {
         {/* Cases by Priority */}
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
+            <CardTitle className="flex items-center space-x-2 text-lg">
               <BarChart3 size={20} />
               <span>Cases by Priority</span>
             </CardTitle>
-            <CardDescription>Case distribution by priority level</CardDescription>
+            <CardDescription className="text-sm">Case distribution by priority level</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {Object.entries(casesByPriority).map(([priority, count]) => {
-                const percentage = ((count / mockCases.length) * 100).toFixed(1);
+                const percentage = cases.length > 0 ? ((count / cases.length) * 100).toFixed(1) : 0;
                 const priorityColor = 
                   priority === 'High' ? 'bg-red-500' :
                   priority === 'Medium' ? 'bg-yellow-500' :
@@ -195,13 +234,13 @@ const Reports = () => {
                       <span className="text-sm font-medium text-slate-700">{priority}</span>
                     </div>
                     <div className="flex items-center space-x-3">
-                      <div className="w-24 bg-slate-200 rounded-full h-2">
+                      <div className="w-20 lg:w-24 bg-slate-200 rounded-full h-2">
                         <div 
                           className={`h-2 rounded-full ${priorityColor}`}
                           style={{ width: `${percentage}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm text-slate-600 w-12 text-right">{count}</span>
+                      <span className="text-sm text-slate-600 w-8 text-right">{count}</span>
                     </div>
                   </div>
                 );
@@ -214,61 +253,82 @@ const Reports = () => {
       {/* Financial Overview */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
+          <CardTitle className="flex items-center space-x-2 text-lg">
             <DollarSign size={20} />
             <span>Financial Overview</span>
           </CardTitle>
-          <CardDescription>Revenue and billing analytics</CardDescription>
+          <CardDescription className="text-sm">Revenue and billing analytics</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="text-center p-6 bg-slate-50 rounded-lg">
-              <p className="text-sm font-medium text-slate-600">Total Revenue</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">${mockDashboardStats.totalRevenue.toLocaleString()}</p>
-              <p className="text-xs text-emerald-600 mt-1">+18.2% from last period</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+            <div className="text-center p-4 lg:p-6 bg-slate-50 rounded-lg">
+              <p className="text-sm font-medium text-slate-600 mb-1">Total Revenue</p>
+              <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">
+                ${invoices.reduce((sum, inv) => sum + inv.amount, 0).toLocaleString()}
+              </p>
+              <p className="text-xs text-emerald-600">+18.2% from last period</p>
             </div>
-            <div className="text-center p-6 bg-slate-50 rounded-lg">
-              <p className="text-sm font-medium text-slate-600">Monthly Revenue</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">${mockDashboardStats.monthlyRevenue.toLocaleString()}</p>
-              <p className="text-xs text-emerald-600 mt-1">+12.5% from last month</p>
+            <div className="text-center p-4 lg:p-6 bg-slate-50 rounded-lg">
+              <p className="text-sm font-medium text-slate-600 mb-1">Paid Invoices</p>
+              <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">
+                ${invoices.filter(inv => inv.status === 'Paid').reduce((sum, inv) => sum + inv.amount, 0).toLocaleString()}
+              </p>
+              <p className="text-xs text-emerald-600">+12.5% from last month</p>
             </div>
-            <div className="text-center p-6 bg-slate-50 rounded-lg">
-              <p className="text-sm font-medium text-slate-600">Pending Invoices</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{mockDashboardStats.pendingInvoices}</p>
-              <p className="text-xs text-yellow-600 mt-1">-2 from last week</p>
+            <div className="text-center p-4 lg:p-6 bg-slate-50 rounded-lg">
+              <p className="text-sm font-medium text-slate-600 mb-1">Pending Invoices</p>
+              <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">
+                {invoices.filter(inv => inv.status === 'Pending').length}
+              </p>
+              <p className="text-xs text-yellow-600">-2 from last week</p>
             </div>
-            <div className="text-center p-6 bg-slate-50 rounded-lg">
-              <p className="text-sm font-medium text-slate-600">Overdue Invoices</p>
-              <p className="text-2xl font-bold text-slate-900 mt-1">{mockDashboardStats.overdueInvoices}</p>
-              <p className="text-xs text-red-600 mt-1">+1 from last week</p>
+            <div className="text-center p-4 lg:p-6 bg-slate-50 rounded-lg">
+              <p className="text-sm font-medium text-slate-600 mb-1">Billable Hours</p>
+              <p className="text-xl lg:text-2xl font-bold text-slate-900 mb-1">
+                {timeEntries.filter(entry => entry.billable).reduce((sum, entry) => sum + entry.hours, 0).toFixed(1)}h
+              </p>
+              <p className="text-xs text-emerald-600">+8.3% efficiency</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Report Actions */}
+      {/* Quick Report Generation */}
       <Card>
         <CardHeader>
-          <CardTitle>Generate Custom Reports</CardTitle>
-          <CardDescription>Create detailed reports for specific time periods and metrics</CardDescription>
+          <CardTitle className="text-lg">Quick Reports</CardTitle>
+          <CardDescription className="text-sm">Generate common reports with one click</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Button className="h-20 flex-col space-y-2 bg-blue-600 hover:bg-blue-700">
-              <BarChart3 size={20} />
-              <span className="text-sm">Time Report</span>
-            </Button>
-            <Button className="h-20 flex-col space-y-2 bg-emerald-600 hover:bg-emerald-700">
-              <DollarSign size={20} />
-              <span className="text-sm">Financial Report</span>
-            </Button>
-            <Button className="h-20 flex-col space-y-2 bg-purple-600 hover:bg-purple-700">
-              <FolderOpen size={20} />
-              <span className="text-sm">Case Report</span>
-            </Button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {quickReports.map((report, index) => {
+              const Icon = report.icon;
+              return (
+                <Button
+                  key={index}
+                  className={`h-20 lg:h-24 flex-col space-y-2 ${report.color} hover:opacity-90 text-white`}
+                  onClick={() => setIsCreateReportModalOpen(true)}
+                >
+                  <Icon size={20} />
+                  <div className="text-center">
+                    <div className="text-sm font-medium">{report.title}</div>
+                  </div>
+                </Button>
+              );
+            })}
           </div>
         </CardContent>
       </Card>
+
+      {/* Create Report Modal */}
+      <CreateReportModal 
+        isOpen={isCreateReportModalOpen}
+        onClose={() => setIsCreateReportModalOpen(false)}
+        cases={cases}
+        clients={clients}
+        timeEntries={timeEntries}
+        invoices={invoices}
+      />
     </div>
   );
 };
