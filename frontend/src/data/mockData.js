@@ -94,7 +94,7 @@ export const mockTimeEntries = [
     description: "Client consultation and case review",
     hours: 2.5,
     rate: 200,
-    lawyer: "Sarah Mitchell",
+    lawyer: "Kamarudin Mohmad Chinki",
     billable: true
   },
   {
