@@ -124,7 +124,7 @@ export const mockTasks = [
     id: 1,
     title: "File motion for summary judgment",
     caseId: 1,
-    assignedTo: "Sarah Mitchell",
+    assignedTo: "Kamarudin Mohmad Chinki",
     dueDate: "2024-02-01",
     priority: "High",
     status: "Pending",
