@@ -41,7 +41,7 @@ const Header = () => {
                   <User size={16} />
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-medium">Sarah Mitchell</p>
+                  <p className="text-sm font-medium">Kamarudin Mohmad Chinki</p>
                   <p className="text-xs text-slate-500">Senior Attorney</p>
                 </div>
                 <ChevronDown size={16} />
