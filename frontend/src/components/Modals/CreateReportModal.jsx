@@ -123,15 +123,14 @@ const CreateReportModal = ({ isOpen, onClose, cases, clients, timeEntries, invoi
 
     const reportData = generateReportData();
     
-    // Simulate report generation
+    // Generate and download the report
+    downloadReport(reportData);
+    
     toast({
       title: "Report Generated!",
-      description: `${reportData.title} has been created successfully.`,
+      description: `${reportData.title} has been created and downloaded successfully.`,
     });
 
-    // In a real app, this would trigger a download or save the report
-    console.log('Generated Report Data:', reportData);
-    
     // Reset form
     setFormData({
       reportType: 'financial',
@@ -145,6 +144,212 @@ const CreateReportModal = ({ isOpen, onClose, cases, clients, timeEntries, invoi
     });
 
     onClose();
+  };
+
+  const downloadReport = (reportData) => {
+    let content = '';
+    
+    if (formData.format === 'csv') {
+      content = generateCSVReport(reportData);
+    } else {
+      content = generateTextReport(reportData);
+    }
+    
+    const mimeType = formData.format === 'csv' ? 'text/csv' : 'text/plain';
+    const fileExtension = formData.format === 'csv' ? '.csv' : '.txt';
+    
+    const blob = new Blob([content], { type: mimeType });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${reportData.title.replace(/\s+/g, '_')}${fileExtension}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  };
+
+  const generateCSVReport = (reportData) => {
+    let csv = `Report: ${reportData.title}\n`;
+    csv += `Generated: ${reportData.generatedDate}\n`;
+    csv += `Date Range: ${reportData.dateRange}\n\n`;
+    
+    if (reportData.type === 'financial') {
+      csv += 'Financial Data\n';
+      csv += 'Metric,Value\n';
+      csv += `Total Revenue,$${reportData.data.totalRevenue}\n`;
+      csv += `Paid Invoices,${reportData.data.paidInvoices}\n`;
+      csv += `Pending Invoices,${reportData.data.pendingInvoices}\n`;
+      csv += `Overdue Invoices,${reportData.data.overdueInvoices}\n`;
+      csv += `Average Invoice,$${reportData.data.averageInvoiceAmount.toFixed(2)}\n`;
+    } else if (reportData.type === 'time') {
+      csv += 'Time Tracking Data\n';
+      csv += 'Metric,Value\n';
+      csv += `Total Hours,${reportData.data.totalHours}\n`;
+      csv += `Billable Hours,${reportData.data.billableHours}\n`;
+      csv += `Total Entries,${reportData.data.totalEntries}\n`;
+      csv += `Average Hours per Entry,${reportData.data.averageHoursPerEntry.toFixed(2)}\n`;
+      csv += `Total Billable Amount,$${reportData.data.totalBillableAmount}\n`;
+    } else if (reportData.type === 'cases') {
+      csv += 'Case Data\n';
+      csv += 'Metric,Value\n';
+      csv += `Total Cases,${reportData.data.totalCases}\n`;
+      csv += `Active Cases,${reportData.data.activeCases}\n`;
+      csv += `Closed Cases,${reportData.data.closedCases}\n`;
+      csv += `High Priority Cases,${reportData.data.highPriorityCases}\n`;
+      csv += `Total Billed Hours,${reportData.data.totalBilledHours}\n`;
+      csv += `Total Billed Amount,$${reportData.data.totalBilledAmount}\n`;
+    } else if (reportData.type === 'clients') {
+      csv += 'Client Data\n';
+      csv += 'Metric,Value\n';
+      csv += `Total Clients,${reportData.data.totalClients}\n`;
+      csv += `Active Clients,${reportData.data.activeClients}\n`;
+      csv += `Inactive Clients,${reportData.data.inactiveClients}\n`;
+      csv += `Total Client Revenue,$${reportData.data.totalClientRevenue}\n`;
+      csv += `Average Revenue per Client,$${reportData.data.averageRevenuePerClient.toFixed(2)}\n`;
+    }
+    
+    return csv;
+  };
+
+  const generateTextReport = (reportData) => {
+    let content = `
+${reportData.title.toUpperCase()}
+${'='.repeat(reportData.title.length + 20)}
+
+Generated: ${reportData.generatedDate}
+Date Range: ${reportData.dateRange}
+Report Type: ${getReportTypeName(reportData.type)}
+
+`;
+
+    if (formData.includeSummary) {
+      content += `EXECUTIVE SUMMARY
+==================
+
+`;
+      if (reportData.type === 'financial') {
+        content += `This financial report provides a comprehensive overview of revenue, invoicing, and payment patterns.
+
+Key Financial Highlights:
+• Total Revenue: $${reportData.data.totalRevenue.toLocaleString()}
+• Payment Success Rate: ${((reportData.data.paidInvoices / (reportData.data.paidInvoices + reportData.data.pendingInvoices + reportData.data.overdueInvoices)) * 100).toFixed(1)}%
+• Average Invoice Value: $${reportData.data.averageInvoiceAmount.toFixed(2)}
+
+`;
+      } else if (reportData.type === 'time') {
+        content += `This time tracking report analyzes productivity and billable hour utilization.
+
+Key Time Metrics:
+• Total Hours Tracked: ${reportData.data.totalHours.toFixed(1)} hours
+• Billable Hour Percentage: ${((reportData.data.billableHours / reportData.data.totalHours) * 100).toFixed(1)}%
+• Total Billable Revenue: $${reportData.data.totalBillableAmount.toLocaleString()}
+
+`;
+      } else if (reportData.type === 'cases') {
+        content += `This case analysis report examines case distribution and performance metrics.
+
+Key Case Insights:
+• Case Completion Rate: ${((reportData.data.closedCases / reportData.data.totalCases) * 100).toFixed(1)}%
+• High Priority Cases: ${reportData.data.highPriorityCases} (${((reportData.data.highPriorityCases / reportData.data.totalCases) * 100).toFixed(1)}%)
+• Average Revenue per Case: $${(reportData.data.totalBilledAmount / reportData.data.totalCases).toFixed(2)}
+
+`;
+      } else if (reportData.type === 'clients') {
+        content += `This client overview report analyzes client relationships and revenue generation.
+
+Key Client Metrics:
+• Client Retention Rate: ${((reportData.data.activeClients / reportData.data.totalClients) * 100).toFixed(1)}%
+• Average Revenue per Client: $${reportData.data.averageRevenuePerClient.toFixed(2)}
+• Total Client Value: $${reportData.data.totalClientRevenue.toLocaleString()}
+
+`;
+      }
+    }
+
+    if (formData.includeDetails) {
+      content += `DETAILED BREAKDOWN
+==================
+
+`;
+      
+      if (reportData.type === 'financial') {
+        content += `Revenue Analysis:
+-----------------
+Total Revenue Generated: $${reportData.data.totalRevenue.toLocaleString()}
+Monthly Average Revenue: $${reportData.data.monthlyRevenue.toFixed(2)}
+
+Invoice Status Distribution:
+---------------------------
+Paid Invoices: ${reportData.data.paidInvoices}
+Pending Invoices: ${reportData.data.pendingInvoices}
+Overdue Invoices: ${reportData.data.overdueInvoices}
+
+Average Invoice Amount: $${reportData.data.averageInvoiceAmount.toFixed(2)}
+
+`;
+      } else if (reportData.type === 'time') {
+        content += `Time Utilization Analysis:
+-------------------------
+Total Hours Logged: ${reportData.data.totalHours.toFixed(1)} hours
+Billable Hours: ${reportData.data.billableHours.toFixed(1)} hours
+Non-billable Hours: ${(reportData.data.totalHours - reportData.data.billableHours).toFixed(1)} hours
+
+Productivity Metrics:
+--------------------
+Total Time Entries: ${reportData.data.totalEntries}
+Average Hours per Entry: ${reportData.data.averageHoursPerEntry.toFixed(2)} hours
+Total Billable Amount: $${reportData.data.totalBillableAmount.toLocaleString()}
+
+`;
+      } else if (reportData.type === 'cases') {
+        content += `Case Distribution Analysis:
+--------------------------
+Total Cases: ${reportData.data.totalCases}
+Active Cases: ${reportData.data.activeCases}
+Closed Cases: ${reportData.data.closedCases}
+High Priority Cases: ${reportData.data.highPriorityCases}
+
+Financial Performance:
+---------------------
+Total Billed Hours: ${reportData.data.totalBilledHours.toFixed(1)} hours
+Total Billed Amount: $${reportData.data.totalBilledAmount.toLocaleString()}
+Average Hours per Case: ${(reportData.data.totalBilledHours / reportData.data.totalCases).toFixed(2)} hours
+
+`;
+      } else if (reportData.type === 'clients') {
+        content += `Client Portfolio Analysis:
+--------------------------
+Total Clients: ${reportData.data.totalClients}
+Active Clients: ${reportData.data.activeClients}
+Inactive Clients: ${reportData.data.inactiveClients}
+
+Revenue Analysis:
+----------------
+Total Client Revenue: $${reportData.data.totalClientRevenue.toLocaleString()}
+Average Revenue per Client: $${reportData.data.averageRevenuePerClient.toFixed(2)}
+Client Retention Rate: ${((reportData.data.activeClients / reportData.data.totalClients) * 100).toFixed(1)}%
+
+`;
+      }
+    }
+
+    content += `
+
+REPORT SPECIFICATIONS
+=====================
+Report Generated By: CaseFox Legal Practice Management
+Generated On: ${new Date().toLocaleString()}
+Report Format: ${formData.format.toUpperCase()}
+Include Charts: ${formData.includeCharts ? 'Yes' : 'No'}
+Include Summary: ${formData.includeSummary ? 'Yes' : 'No'}
+Include Details: ${formData.includeDetails ? 'Yes' : 'No'}
+
+This report was automatically generated and contains confidential information.
+Please handle according to your organization's data security policies.
+`;
+
+    return content;
   };
 
   const reportTypes = [
