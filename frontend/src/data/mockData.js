@@ -104,7 +104,7 @@ export const mockTimeEntries = [
     description: "Document preparation and research",
     hours: 4.0,
     rate: 200,
-    lawyer: "Sarah Mitchell",
+    lawyer: "Kamarudin Mohmad Chinki",
     billable: true
   },
   {
