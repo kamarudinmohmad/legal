@@ -114,7 +114,7 @@ export const mockTimeEntries = [
     description: "Contract review and analysis",
     hours: 3.5,
     rate: 200,
-    lawyer: "David Chen",
+    lawyer: "Kamarudin Mohmad Chinki",
     billable: true
   }
 ];
