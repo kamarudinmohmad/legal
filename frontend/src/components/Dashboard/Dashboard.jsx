@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -102,10 +103,12 @@ const Dashboard = () => {
           <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-slate-600 mt-1 text-sm lg:text-base">Welcome back, Kamarudin. Here's your practice overview.</p>
         </div>
-        <Button className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto">
-          <TrendingUp className="mr-2" size={16} />
-          View Reports
-        </Button>
+        <Link to="/reports">
+          <Button className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto">
+            <TrendingUp className="mr-2" size={16} />
+            View Reports
+          </Button>
+        </Link>
       </div>
 
       {/* Stats Grid */}
@@ -158,7 +161,9 @@ const Dashboard = () => {
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full text-sm">View All Cases</Button>
+            <Link to="/cases">
+              <Button variant="outline" className="w-full text-sm">View All Cases</Button>
+            </Link>
           </CardContent>
         </Card>
 
@@ -208,7 +213,9 @@ const Dashboard = () => {
                 </div>
               </div>
             ))}
-            <Button variant="outline" className="w-full text-sm">View Full Calendar</Button>
+            <Link to="/calendar">
+              <Button variant="outline" className="w-full text-sm">View Full Calendar</Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
