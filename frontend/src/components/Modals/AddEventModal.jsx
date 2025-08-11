@@ -143,7 +143,7 @@ const AddEventModal = ({ isOpen, onClose, onAddEvent, cases }) => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">No case</SelectItem>
-                  {cases.map((case_) => (
+                  {cases && cases.map((case_) => (
                     <SelectItem key={case_.id} value={case_.id.toString()}>
                       {case_.caseNumber} - {case_.title}
                     </SelectItem>
