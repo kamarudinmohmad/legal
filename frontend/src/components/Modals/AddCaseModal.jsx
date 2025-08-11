@@ -143,7 +143,7 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Sarah Mitchell">Sarah Mitchell</SelectItem>
+                  <SelectItem value="Kamarudin Mohmad Chinki">Kamarudin Mohmad Chinki</SelectItem>
                   <SelectItem value="David Chen">David Chen</SelectItem>
                   <SelectItem value="Robert Turner">Robert Turner</SelectItem>
                 </SelectContent>
