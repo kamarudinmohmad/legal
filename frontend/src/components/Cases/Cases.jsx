@@ -37,13 +37,18 @@ import {
 } from '../ui/dropdown-menu';
 import { useData } from '../../context/DataContext';
 import AddCaseModal from '../Modals/AddCaseModal';
+import ViewCaseModal from '../Modals/ViewCaseModal';
+import EditCaseModal from '../Modals/EditCaseModal';
 
 const Cases = () => {
-  const { cases, addCase } = useData();
+  const { cases, addCase, updateCase } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedCase, setSelectedCase] = useState(null);
 
   const filteredCases = cases.filter(case_ => {
     const matchesSearch = case_.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -71,6 +76,23 @@ const Cases = () => {
       case 'Low': return 'bg-green-100 text-green-800';
       default: return 'bg-slate-100 text-slate-800';
     }
+  };
+
+  const handleViewCase = (case_) => {
+    setSelectedCase(case_);
+    setIsViewModalOpen(true);
+  };
+
+  const handleEditCase = (case_) => {
+    setSelectedCase(case_);
+    setIsEditModalOpen(true);
+    setIsViewModalOpen(false); // Close view modal if open
+  };
+
+  const handleUpdateCase = (caseId, updates) => {
+    updateCase(caseId, updates);
+    setIsEditModalOpen(false);
+    setSelectedCase(null);
   };
 
   return (
@@ -201,10 +223,20 @@ const Cases = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => handleViewCase(case_)}
+                          title="View case details"
+                        >
                           <Eye size={14} />
                         </Button>
-                        <Button variant="ghost" size="sm">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => handleEditCase(case_)}
+                          title="Edit case"
+                        >
                           <Edit size={14} />
                         </Button>
                       </div>
@@ -232,11 +264,11 @@ const Cases = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewCase(case_)}>
                           <Eye size={14} className="mr-2" />
                           View
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditCase(case_)}>
                           <Edit size={14} className="mr-2" />
                           Edit
                         </DropdownMenuItem>
@@ -297,10 +329,31 @@ const Cases = () => {
         </CardContent>
       </Card>
 
+      {/* Modals */}
       <AddCaseModal 
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onAddCase={addCase}
+      />
+
+      <ViewCaseModal 
+        isOpen={isViewModalOpen}
+        onClose={() => {
+          setIsViewModalOpen(false);
+          setSelectedCase(null);
+        }}
+        case_={selectedCase}
+        onEdit={handleEditCase}
+      />
+
+      <EditCaseModal 
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedCase(null);
+        }}
+        case_={selectedCase}
+        onUpdateCase={handleUpdateCase}
       />
     </div>
   );

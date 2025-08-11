@@ -74,6 +74,14 @@ export const DataProvider = ({ children }) => {
     ));
   };
 
+  const getCaseById = (caseId) => {
+    return cases.find(case_ => case_.id === caseId);
+  };
+
+  const getClientById = (clientId) => {
+    return clients.find(client => client.id === clientId);
+  };
+
   const value = {
     // Data
     cases,
@@ -95,7 +103,11 @@ export const DataProvider = ({ children }) => {
     updateCase,
     updateClient,
     updateTask,
-    updateInvoice
+    updateInvoice,
+    
+    // Get functions
+    getCaseById,
+    getClientById
   };
 
   return (
