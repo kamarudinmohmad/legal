@@ -12,7 +12,7 @@ export const mockCases = [
     billedHours: 45.5,
     totalBilled: 9100,
     nextDeadline: "2024-02-15",
-    assignedLawyer: "Sarah Mitchell",
+    assignedLawyer: "Kamarudin Mohmad Chinki",
     description: "Insurance claim dispute involving property damage"
   },
   {
