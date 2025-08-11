@@ -12,7 +12,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, cases }) => {
   const [formData, setFormData] = useState({
     title: '',
     caseId: '',
-    assignedTo: 'Sarah Mitchell',
+    assignedTo: 'Kamarudin Mohmad Chinki',
     dueDate: '',
     priority: 'Medium',
     description: ''
