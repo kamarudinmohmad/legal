@@ -42,7 +42,7 @@ export const mockCases = [
     billedHours: 28.5,
     totalBilled: 5700,
     nextDeadline: null,
-    assignedLawyer: "Robert Turner",
+    assignedLawyer: "Kamarudin Mohmad Chinki",
     description: "Employment contract dispute resolution"
   }
 ];
