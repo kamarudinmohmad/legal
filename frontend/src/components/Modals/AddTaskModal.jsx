@@ -54,7 +54,7 @@ const AddTaskModal = ({ isOpen, onClose, onAddTask, cases }) => {
     setFormData({
       title: '',
       caseId: '',
-      assignedTo: 'Sarah Mitchell',
+      assignedTo: 'Kamarudin Mohmad Chinki',
       dueDate: '',
       priority: 'Medium',
       description: ''
