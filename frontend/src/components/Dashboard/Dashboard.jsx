@@ -100,7 +100,7 @@ const Dashboard = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Dashboard</h1>
-          <p className="text-slate-600 mt-1">Welcome back, Sarah. Here's your practice overview.</p>
+          <p className="text-slate-600 mt-1">Welcome back, Kamarudin. Here's your practice overview.</p>
         </div>
         <Button className="bg-orange-600 hover:bg-orange-700">
           <TrendingUp className="mr-2" size={16} />
