@@ -144,7 +144,7 @@ export const mockTasks = [
     id: 3,
     title: "Client follow-up call",
     caseId: 1,
-    assignedTo: "Sarah Mitchell",
+    assignedTo: "Kamarudin Mohmad Chinki",
     dueDate: "2024-01-22",
     priority: "Low",
     status: "Completed",
