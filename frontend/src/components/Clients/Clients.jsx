@@ -31,11 +31,16 @@ import {
 } from '../ui/dropdown-menu';
 import { useData } from '../../context/DataContext';
 import AddClientModal from '../Modals/AddClientModal';
+import ViewClientModal from '../Modals/ViewClientModal';
+import EditClientModal from '../Modals/EditClientModal';
 
 const Clients = () => {
-  const { clients, addClient } = useData();
+  const { clients, addClient, updateClient } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedClient, setSelectedClient] = useState(null);
 
   const filteredClients = clients.filter(client => 
     client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -49,6 +54,23 @@ const Clients = () => {
       case 'Inactive': return 'bg-slate-100 text-slate-800';
       default: return 'bg-slate-100 text-slate-800';
     }
+  };
+
+  const handleViewClient = (client) => {
+    setSelectedClient(client);
+    setIsViewModalOpen(true);
+  };
+
+  const handleEditClient = (client) => {
+    setSelectedClient(client);
+    setIsEditModalOpen(true);
+    setIsViewModalOpen(false); // Close view modal if open
+  };
+
+  const handleUpdateClient = (clientId, updates) => {
+    updateClient(clientId, updates);
+    setIsEditModalOpen(false);
+    setSelectedClient(null);
   };
 
   return (
@@ -199,10 +221,20 @@ const Clients = () => {
                     <TableCell className="text-slate-600">{client.dateAdded}</TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
-                        <Button variant="ghost" size="sm">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => handleViewClient(client)}
+                          title="View client details"
+                        >
                           <Eye size={14} />
                         </Button>
-                        <Button variant="ghost" size="sm">
+                        <Button 
+                          variant="ghost" 
+                          size="sm"
+                          onClick={() => handleEditClient(client)}
+                          title="Edit client"
+                        >
                           <Edit size={14} />
                         </Button>
                       </div>
@@ -230,11 +262,11 @@ const Clients = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewClient(client)}>
                           <Eye size={14} className="mr-2" />
                           View
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditClient(client)}>
                           <Edit size={14} className="mr-2" />
                           Edit
                         </DropdownMenuItem>
@@ -273,10 +305,31 @@ const Clients = () => {
         </CardContent>
       </Card>
 
+      {/* Modals */}
       <AddClientModal 
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
         onAddClient={addClient}
+      />
+
+      <ViewClientModal 
+        isOpen={isViewModalOpen}
+        onClose={() => {
+          setIsViewModalOpen(false);
+          setSelectedClient(null);
+        }}
+        client={selectedClient}
+        onEdit={handleEditClient}
+      />
+
+      <EditClientModal 
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedClient(null);
+        }}
+        client={selectedClient}
+        onUpdateClient={handleUpdateClient}
       />
     </div>
   );
