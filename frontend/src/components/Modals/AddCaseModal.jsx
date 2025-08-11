@@ -77,43 +77,45 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto mx-4">
         <DialogHeader>
-          <DialogTitle>Add New Case</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-lg">Add New Case</DialogTitle>
+          <DialogDescription className="text-sm">
             Create a new case for your practice. Fill in the details below.
           </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="title">Case Title *</Label>
+              <Label htmlFor="title" className="text-sm font-medium">Case Title *</Label>
               <Input
                 id="title"
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
                 placeholder="e.g., Smith vs. Jones Contract Dispute"
                 required
+                className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="client">Client Name *</Label>
+              <Label htmlFor="client" className="text-sm font-medium">Client Name *</Label>
               <Input
                 id="client"
                 value={formData.client}
                 onChange={(e) => handleInputChange('client', e.target.value)}
                 placeholder="e.g., John Smith"
                 required
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="status">Status</Label>
+              <Label htmlFor="status" className="text-sm font-medium">Status</Label>
               <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                <SelectTrigger>
+                <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -124,9 +126,9 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
               </Select>
             </div>
             <div>
-              <Label htmlFor="priority">Priority</Label>
+              <Label htmlFor="priority" className="text-sm font-medium">Priority</Label>
               <Select value={formData.priority} onValueChange={(value) => handleInputChange('priority', value)}>
-                <SelectTrigger>
+                <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -137,9 +139,9 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
               </Select>
             </div>
             <div>
-              <Label htmlFor="assignedLawyer">Assigned Lawyer</Label>
+              <Label htmlFor="assignedLawyer" className="text-sm font-medium">Assigned Lawyer</Label>
               <Select value={formData.assignedLawyer} onValueChange={(value) => handleInputChange('assignedLawyer', value)}>
-                <SelectTrigger>
+                <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -152,31 +154,33 @@ const AddCaseModal = ({ isOpen, onClose, onAddCase }) => {
           </div>
 
           <div>
-            <Label htmlFor="nextDeadline">Next Deadline (Optional)</Label>
+            <Label htmlFor="nextDeadline" className="text-sm font-medium">Next Deadline (Optional)</Label>
             <Input
               id="nextDeadline"
               type="date"
               value={formData.nextDeadline}
               onChange={(e) => handleInputChange('nextDeadline', e.target.value)}
+              className="mt-1"
             />
           </div>
 
           <div>
-            <Label htmlFor="description">Case Description</Label>
+            <Label htmlFor="description" className="text-sm font-medium">Case Description</Label>
             <Textarea
               id="description"
               value={formData.description}
               onChange={(e) => handleInputChange('description', e.target.value)}
               placeholder="Brief description of the case..."
               rows={3}
+              className="mt-1"
             />
           </div>
 
-          <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={onClose}>
+          <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
+            <Button type="submit" className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto">
               Create Case
             </Button>
           </div>

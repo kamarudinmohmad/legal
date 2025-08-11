@@ -69,28 +69,29 @@ const AddClientModal = ({ isOpen, onClose, onAddClient }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto mx-4">
         <DialogHeader>
-          <DialogTitle>Add New Client</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-lg">Add New Client</DialogTitle>
+          <DialogDescription className="text-sm">
             Add a new client to your database. Fill in their contact information.
           </DialogDescription>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="name">Full Name *</Label>
+              <Label htmlFor="name" className="text-sm font-medium">Full Name *</Label>
               <Input
                 id="name"
                 value={formData.name}
                 onChange={(e) => handleInputChange('name', e.target.value)}
                 placeholder="e.g., John Smith"
                 required
+                className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="email">Email Address *</Label>
+              <Label htmlFor="email" className="text-sm font-medium">Email Address *</Label>
               <Input
                 id="email"
                 type="email"
@@ -98,48 +99,52 @@ const AddClientModal = ({ isOpen, onClose, onAddClient }) => {
                 onChange={(e) => handleInputChange('email', e.target.value)}
                 placeholder="e.g., john@example.com"
                 required
+                className="mt-1"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="phone">Phone Number</Label>
+              <Label htmlFor="phone" className="text-sm font-medium">Phone Number</Label>
               <Input
                 id="phone"
                 type="tel"
                 value={formData.phone}
                 onChange={(e) => handleInputChange('phone', e.target.value)}
                 placeholder="e.g., (555) 123-4567"
+                className="mt-1"
               />
             </div>
             <div>
-              <Label htmlFor="company">Company/Organization</Label>
+              <Label htmlFor="company" className="text-sm font-medium">Company/Organization</Label>
               <Input
                 id="company"
                 value={formData.company}
                 onChange={(e) => handleInputChange('company', e.target.value)}
                 placeholder="e.g., ABC Corporation"
+                className="mt-1"
               />
             </div>
           </div>
 
           <div>
-            <Label htmlFor="address">Address</Label>
+            <Label htmlFor="address" className="text-sm font-medium">Address</Label>
             <Textarea
               id="address"
               value={formData.address}
               onChange={(e) => handleInputChange('address', e.target.value)}
               placeholder="Full address including city, state, and zip code"
               rows={3}
+              className="mt-1"
             />
           </div>
 
-          <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={onClose}>
+          <div className="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
+            <Button type="submit" className="bg-orange-600 hover:bg-orange-700 w-full sm:w-auto">
               Add Client
             </Button>
           </div>
