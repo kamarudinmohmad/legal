@@ -29,13 +29,16 @@ import {
   TableHeader,
   TableRow,
 } from '../ui/table';
-import { mockInvoices } from '../../data/mockData';
+import { useData } from '../../context/DataContext';
+import CreateInvoiceModal from '../Modals/CreateInvoiceModal';
 
 const Invoices = () => {
+  const { invoices, cases, clients, createInvoice } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const filteredInvoices = mockInvoices.filter(invoice => {
+  const filteredInvoices = invoices.filter(invoice => {
     const matchesSearch = invoice.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          invoice.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          invoice.caseNumber.toLowerCase().includes(searchTerm.toLowerCase());
@@ -54,10 +57,10 @@ const Invoices = () => {
     }
   };
 
-  const totalAmount = mockInvoices.reduce((sum, inv) => sum + inv.amount, 0);
-  const paidAmount = mockInvoices.filter(inv => inv.status === 'Paid').reduce((sum, inv) => sum + inv.amount, 0);
-  const pendingAmount = mockInvoices.filter(inv => inv.status === 'Pending').reduce((sum, inv) => sum + inv.amount, 0);
-  const overdueAmount = mockInvoices.filter(inv => inv.status === 'Overdue').reduce((sum, inv) => sum + inv.amount, 0);
+  const totalAmount = invoices.reduce((sum, inv) => sum + inv.amount, 0);
+  const paidAmount = invoices.filter(inv => inv.status === 'Paid').reduce((sum, inv) => sum + inv.amount, 0);
+  const pendingAmount = invoices.filter(inv => inv.status === 'Pending').reduce((sum, inv) => sum + inv.amount, 0);
+  const overdueAmount = invoices.filter(inv => inv.status === 'Overdue').reduce((sum, inv) => sum + inv.amount, 0);
 
   return (
     <div className="p-6 space-y-6">
@@ -66,7 +69,10 @@ const Invoices = () => {
           <h1 className="text-3xl font-bold text-slate-900">Invoices</h1>
           <p className="text-slate-600 mt-1">Manage billing and invoices</p>
         </div>
-        <Button className="bg-orange-600 hover:bg-orange-700">
+        <Button 
+          className="bg-orange-600 hover:bg-orange-700"
+          onClick={() => setIsCreateModalOpen(true)}
+        >
           <Plus className="mr-2" size={16} />
           Create Invoice
         </Button>
@@ -238,6 +244,14 @@ const Invoices = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <CreateInvoiceModal 
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreateInvoice={createInvoice}
+        cases={cases}
+        clients={clients}
+      />
     </div>
   );
 };

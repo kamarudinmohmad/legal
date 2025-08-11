@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -9,26 +9,37 @@ import {
   Clock, 
   TrendingUp, 
   Calendar,
-  AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  Plus
 } from 'lucide-react';
-import { mockDashboardStats, mockCases, mockTasks, mockCalendarEvents } from '../../data/mockData';
+import { useData } from '../../context/DataContext';
+import AddCaseModal from '../Modals/AddCaseModal';
+import AddClientModal from '../Modals/AddClientModal';
+import AddTaskModal from '../Modals/AddTaskModal';
+import CreateInvoiceModal from '../Modals/CreateInvoiceModal';
+import { mockDashboardStats, mockCalendarEvents } from '../../data/mockData';
 
 const Dashboard = () => {
+  const { cases, clients, tasks, addCase, addClient, addTask, createInvoice } = useData();
+  const [isAddCaseModalOpen, setIsAddCaseModalOpen] = useState(false);
+  const [isAddClientModalOpen, setIsAddClientModalOpen] = useState(false);
+  const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
+  const [isCreateInvoiceModalOpen, setIsCreateInvoiceModalOpen] = useState(false);
+
   const stats = [
     {
       title: 'Total Cases',
-      value: mockDashboardStats.totalCases,
+      value: cases.length,
       icon: FolderOpen,
-      description: `${mockDashboardStats.activeCases} active cases`,
+      description: `${cases.filter(c => c.status === 'Active').length} active cases`,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50'
     },
     {
       title: 'Active Clients',
-      value: mockDashboardStats.activeClients,
+      value: clients.filter(c => c.status === 'Active').length,
       icon: Users,
-      description: `${mockDashboardStats.totalClients} total clients`,
+      description: `${clients.length} total clients`,
       color: 'text-emerald-600',
       bgColor: 'bg-emerald-50'
     },
@@ -50,8 +61,8 @@ const Dashboard = () => {
     }
   ];
 
-  const recentCases = mockCases.slice(0, 3);
-  const upcomingTasks = mockTasks.filter(task => task.status !== 'Completed').slice(0, 3);
+  const recentCases = cases.slice(0, 3);
+  const upcomingTasks = tasks.filter(task => task.status !== 'Completed').slice(0, 3);
   const todayEvents = mockCalendarEvents.slice(0, 3);
 
   const getPriorityColor = (priority) => {
@@ -71,6 +82,15 @@ const Dashboard = () => {
       case 'Pending': return 'bg-yellow-100 text-yellow-800';
       case 'In Progress': return 'bg-blue-100 text-blue-800';
       case 'Completed': return 'bg-emerald-100 text-emerald-800';
+      default: return 'bg-slate-100 text-slate-800';
+    }
+  };
+
+  const getEventTypeColor = (type) => {
+    switch (type) {
+      case 'meeting': return 'bg-blue-100 text-blue-800';
+      case 'hearing': return 'bg-red-100 text-red-800';
+      case 'deadline': return 'bg-orange-100 text-orange-800';
       default: return 'bg-slate-100 text-slate-800';
     }
   };
@@ -182,7 +202,7 @@ const Dashboard = () => {
                 <div className="flex-1">
                   <h4 className="font-medium text-slate-900 text-sm">{event.title}</h4>
                   <p className="text-xs text-slate-600 mt-1">{event.time}</p>
-                  <Badge variant="outline" className="text-xs mt-1">
+                  <Badge variant="outline" className={`${getEventTypeColor(event.type)} text-xs mt-1`}>
                     {event.type}
                   </Badge>
                 </div>
@@ -201,25 +221,65 @@ const Dashboard = () => {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Button className="h-20 flex-col space-y-2 bg-blue-600 hover:bg-blue-700">
+            <Button 
+              className="h-20 flex-col space-y-2 bg-blue-600 hover:bg-blue-700"
+              onClick={() => setIsAddCaseModalOpen(true)}
+            >
               <FolderOpen size={20} />
               <span className="text-sm">New Case</span>
             </Button>
-            <Button className="h-20 flex-col space-y-2 bg-emerald-600 hover:bg-emerald-700">
+            <Button 
+              className="h-20 flex-col space-y-2 bg-emerald-600 hover:bg-emerald-700"
+              onClick={() => setIsAddClientModalOpen(true)}
+            >
               <Users size={20} />
               <span className="text-sm">Add Client</span>
             </Button>
-            <Button className="h-20 flex-col space-y-2 bg-purple-600 hover:bg-purple-700">
+            <Button 
+              className="h-20 flex-col space-y-2 bg-purple-600 hover:bg-purple-700"
+              onClick={() => setIsAddTaskModalOpen(true)}
+            >
               <Clock size={20} />
-              <span className="text-sm">Log Time</span>
+              <span className="text-sm">Add Task</span>
             </Button>
-            <Button className="h-20 flex-col space-y-2 bg-orange-600 hover:bg-orange-700">
+            <Button 
+              className="h-20 flex-col space-y-2 bg-orange-600 hover:bg-orange-700"
+              onClick={() => setIsCreateInvoiceModalOpen(true)}
+            >
               <DollarSign size={20} />
               <span className="text-sm">Create Invoice</span>
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Modals */}
+      <AddCaseModal 
+        isOpen={isAddCaseModalOpen}
+        onClose={() => setIsAddCaseModalOpen(false)}
+        onAddCase={addCase}
+      />
+      
+      <AddClientModal 
+        isOpen={isAddClientModalOpen}
+        onClose={() => setIsAddClientModalOpen(false)}
+        onAddClient={addClient}
+      />
+      
+      <AddTaskModal 
+        isOpen={isAddTaskModalOpen}
+        onClose={() => setIsAddTaskModalOpen(false)}
+        onAddTask={addTask}
+        cases={cases}
+      />
+      
+      <CreateInvoiceModal 
+        isOpen={isCreateInvoiceModalOpen}
+        onClose={() => setIsCreateInvoiceModalOpen(false)}
+        onCreateInvoice={createInvoice}
+        cases={cases}
+        clients={clients}
+      />
     </div>
   );
 };

@@ -22,12 +22,15 @@ import {
   TableHeader,
   TableRow,
 } from '../ui/table';
-import { mockClients } from '../../data/mockData';
+import { useData } from '../../context/DataContext';
+import AddClientModal from '../Modals/AddClientModal';
 
 const Clients = () => {
+  const { clients, addClient } = useData();
   const [searchTerm, setSearchTerm] = useState('');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const filteredClients = mockClients.filter(client => 
+  const filteredClients = clients.filter(client => 
     client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
     client.company.toLowerCase().includes(searchTerm.toLowerCase())
@@ -48,7 +51,10 @@ const Clients = () => {
           <h1 className="text-3xl font-bold text-slate-900">Clients</h1>
           <p className="text-slate-600 mt-1">Manage your client relationships</p>
         </div>
-        <Button className="bg-orange-600 hover:bg-orange-700">
+        <Button 
+          className="bg-orange-600 hover:bg-orange-700"
+          onClick={() => setIsAddModalOpen(true)}
+        >
           <Plus className="mr-2" size={16} />
           Add Client
         </Button>
@@ -77,7 +83,7 @@ const Clients = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-600">Total Clients</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{mockClients.length}</p>
+                <p className="text-2xl font-bold text-slate-900 mt-1">{clients.length}</p>
               </div>
               <div className="p-3 rounded-lg bg-blue-50">
                 <Building className="text-blue-600" size={24} />
@@ -91,7 +97,7 @@ const Clients = () => {
               <div>
                 <p className="text-sm font-medium text-slate-600">Active Clients</p>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
-                  {mockClients.filter(c => c.status === 'Active').length}
+                  {clients.filter(c => c.status === 'Active').length}
                 </p>
               </div>
               <div className="p-3 rounded-lg bg-emerald-50">
@@ -106,7 +112,7 @@ const Clients = () => {
               <div>
                 <p className="text-sm font-medium text-slate-600">Total Revenue</p>
                 <p className="text-2xl font-bold text-slate-900 mt-1">
-                  ${mockClients.reduce((sum, c) => sum + c.totalBilled, 0).toLocaleString()}
+                  ${clients.reduce((sum, c) => sum + c.totalBilled, 0).toLocaleString()}
                 </p>
               </div>
               <div className="p-3 rounded-lg bg-orange-50">
@@ -198,6 +204,12 @@ const Clients = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <AddClientModal 
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddClient={addClient}
+      />
     </div>
   );
 };

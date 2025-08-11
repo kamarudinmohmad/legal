@@ -28,14 +28,17 @@ import {
   TableHeader,
   TableRow,
 } from '../ui/table';
-import { mockCases } from '../../data/mockData';
+import { useData } from '../../context/DataContext';
+import AddCaseModal from '../Modals/AddCaseModal';
 
 const Cases = () => {
+  const { cases, addCase } = useData();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  const filteredCases = mockCases.filter(case_ => {
+  const filteredCases = cases.filter(case_ => {
     const matchesSearch = case_.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          case_.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          case_.caseNumber.toLowerCase().includes(searchTerm.toLowerCase());
@@ -70,7 +73,10 @@ const Cases = () => {
           <h1 className="text-3xl font-bold text-slate-900">Cases</h1>
           <p className="text-slate-600 mt-1">Manage all your legal cases</p>
         </div>
-        <Button className="bg-orange-600 hover:bg-orange-700">
+        <Button 
+          className="bg-orange-600 hover:bg-orange-700"
+          onClick={() => setIsAddModalOpen(true)}
+        >
           <Plus className="mr-2" size={16} />
           New Case
         </Button>
@@ -200,6 +206,12 @@ const Cases = () => {
           </Table>
         </CardContent>
       </Card>
+
+      <AddCaseModal 
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddCase={addCase}
+      />
     </div>
   );
 };

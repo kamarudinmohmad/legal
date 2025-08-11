@@ -1,6 +1,8 @@
 import React from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { DataProvider } from "./context/DataContext";
+import { Toaster } from "./components/ui/toaster";
 import Sidebar from "./components/Layout/Sidebar";
 import Header from "./components/Layout/Header";
 import Dashboard from "./components/Dashboard/Dashboard";
@@ -15,26 +17,29 @@ import Settings from "./components/Settings/Settings";
 function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <div className="flex min-h-screen bg-slate-50">
-          <Sidebar />
-          <div className="flex-1">
-            <Header />
-            <main className="overflow-y-auto">
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/cases" element={<Cases />} />
-                <Route path="/clients" element={<Clients />} />
-                <Route path="/time-tracking" element={<TimeTracking />} />
-                <Route path="/invoices" element={<Invoices />} />
-                <Route path="/calendar" element={<Calendar />} />
-                <Route path="/reports" element={<Reports />} />
-                <Route path="/settings" element={<Settings />} />
-              </Routes>
-            </main>
+      <DataProvider>
+        <BrowserRouter>
+          <div className="flex min-h-screen bg-slate-50">
+            <Sidebar />
+            <div className="flex-1">
+              <Header />
+              <main className="overflow-y-auto">
+                <Routes>
+                  <Route path="/" element={<Dashboard />} />
+                  <Route path="/cases" element={<Cases />} />
+                  <Route path="/clients" element={<Clients />} />
+                  <Route path="/time-tracking" element={<TimeTracking />} />
+                  <Route path="/invoices" element={<Invoices />} />
+                  <Route path="/calendar" element={<Calendar />} />
+                  <Route path="/reports" element={<Reports />} />
+                  <Route path="/settings" element={<Settings />} />
+                </Routes>
+              </main>
+            </div>
           </div>
-        </div>
-      </BrowserRouter>
+          <Toaster />
+        </BrowserRouter>
+      </DataProvider>
     </div>
   );
 }
