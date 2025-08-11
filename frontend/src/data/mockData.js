@@ -27,7 +27,7 @@ export const mockCases = [
     billedHours: 32.0,
     totalBilled: 6400,
     nextDeadline: "2024-02-28",
-    assignedLawyer: "David Chen",
+    assignedLawyer: "Kamarudin Mohmad Chinki",
     description: "Legal review and documentation for corporate merger"
   },
   {
